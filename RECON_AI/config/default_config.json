@@ -1,0 +1,61 @@
+{
+  "app_name": "RECON AI",
+  "version": "1.0.0",
+  "deployment_mode": "recommendation",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "cors_origins": ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8000", "http://127.0.0.1:8000"],
+    "rate_limit_per_minute": 240,
+    "request_timeout_seconds": 30
+  },
+  "monitoring": {
+    "interval_seconds": 2.0,
+    "history_window_size": 1000,
+    "batch_size": 25,
+    "max_workers": 4,
+    "lan_discovery_port": 39810,
+    "congestion_bandwidth_threshold_pct": 80.0,
+    "congestion_latency_threshold_ms": 120.0,
+    "congestion_packet_loss_threshold_pct": 2.0
+  },
+  "ml": {
+    "prediction_horizons_minutes": [1, 5, 10],
+    "default_horizon_minutes": 5,
+    "test_fraction": 0.2,
+    "random_state": 42,
+    "isolation_forest_contamination": 0.06,
+    "bottleneck_min_confidence": 0.52,
+    "models_dir": "ml_models",
+    "datasets_dir": "datasets"
+  },
+  "optimization": {
+    "weights": {
+      "delay": 0.30,
+      "packet_loss": 0.25,
+      "congestion": 0.25,
+      "route_change_cost": 0.12,
+      "optimization_overhead": 0.08
+    },
+    "constraints": {
+      "max_link_utilization_pct": 95.0,
+      "max_optimization_time_seconds": 5.0,
+      "max_route_changes_ratio": 0.6,
+      "preserve_existing_connections": true,
+      "disallow_loops": true
+    },
+    "default_iterations": 40,
+    "default_population": 20
+  },
+  "database": {
+    "backend": "sqlite",
+    "sqlite_path": "recon_ai.db",
+    "postgres_dsn": ""
+  },
+  "security": {
+    "jwt_algorithm": "HS256",
+    "token_expiry_minutes": 720,
+    "require_auth_for_write": true,
+    "require_auth_for_telemetry": true
+  }
+}

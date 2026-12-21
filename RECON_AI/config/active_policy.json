@@ -1,0 +1,9 @@
+{
+  "active_routes": {},
+  "qos_policy": "default",
+  "rate_limit_rps": null,
+  "db_pool_target": null,
+  "worker_target": null,
+  "updated_at": "2026-12-19T09:15:48.230866+00:00",
+  "rolled_back_at": "2026-12-19T09:23:49.007481+00:00"
+}
