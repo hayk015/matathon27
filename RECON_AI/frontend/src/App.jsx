@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { apiFetch, getStoredAuth, setStoredAuth } from './api'
+import { apiFetch, aiUrl, getStoredAuth, setStoredAuth } from './api'
 import { BarComparisonChart, SparklineChart, TopologyPreview } from './components/Charts'
 
 const NAV_ITEMS = [
@@ -1138,7 +1138,7 @@ export default function App() {
                         <td>
                           <a
                             className="btn"
-                            href={`/api/experiments/${exp.experiment_id}/export?fmt=markdown`}
+                            href={aiUrl(`/api/experiments/${exp.experiment_id}/export?fmt=markdown`)}
                             target="_blank"
                             rel="noreferrer"
                             style={{ textDecoration: 'none', display: 'inline-block' }}

@@ -19,6 +19,7 @@ import {
   UserX,
   UserCheck,
   Brain,
+  ExternalLink,
 } from 'lucide-react';
 import { adminAction, adminLogin, fetchAdminDashboard, fetchReconInsights, resolveApiUrl, getShareTargetUrl } from '../utils/api';
 
@@ -264,9 +265,21 @@ export default function AdminDashboard({ onBackToChat }) {
         <section className="admin-panel recon-panel">
           <div className="recon-panel-header">
             <h3><Brain size={17} /> RECON AI — Live Congestion & Anomaly Model</h3>
-            <span className={`badge ${recon?.connected ? 'online' : 'offline'}`}>
-              {recon?.connected ? 'AI Connected' : 'AI Offline'}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <a
+                href={resolveApiUrl('/ai/')}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary small"
+                style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <ExternalLink size={14} />
+                Open Full AI Dashboard
+              </a>
+              <span className={`badge ${recon?.connected ? 'online' : 'offline'}`}>
+                {recon?.connected ? 'AI Connected' : 'AI Offline'}
+              </span>
+            </div>
           </div>
           {recon?.connected && recon?.ai ? (
             <div className="recon-grid">

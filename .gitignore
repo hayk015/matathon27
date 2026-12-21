@@ -9,6 +9,8 @@ env/
 # Node / Frontend
 node_modules/
 dist/
+!RECON_AI/frontend/dist/
+!RECON_AI/frontend/dist/**
 .vite/
 
 # Environment & secrets

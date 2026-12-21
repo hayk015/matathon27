@@ -1,5 +1,10 @@
 const TOKEN_KEY = 'recon_ai_jwt'
 const USER_KEY = 'recon_ai_user'
+const AI_PREFIX = typeof window !== 'undefined' && window.location.pathname.startsWith('/ai') ? '/ai' : ''
+
+export function aiUrl(path) {
+  return `${AI_PREFIX}${path}`
+}
 
 export function getStoredAuth() {
   try {
@@ -31,7 +36,7 @@ export async function apiFetch(path, options = {}) {
     headers['Authorization'] = `Bearer ${token}`
   }
 
-  const res = await fetch(path, { ...options, headers })
+  const res = await fetch(aiUrl(path), { ...options, headers })
   const contentType = res.headers.get('content-type') || ''
   const data = contentType.includes('application/json') ? await res.json() : await res.text()
   if (!res.ok) {

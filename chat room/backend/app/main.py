@@ -1,9 +1,10 @@
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, Request
+import httpx
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import settings
@@ -77,6 +78,49 @@ app.include_router(chat_routes.router)
 app.include_router(admin_routes.router)
 app.include_router(recon_routes.router)
 app.include_router(ws_routes.router)
+
+# Proxy & serve full RECON AI Dashboard under /ai
+recon_dist_dir = settings.BASE_DIR.parent / "RECON_AI" / "frontend" / "dist" if hasattr(settings, "BASE_DIR") else Path(__file__).resolve().parent.parent.parent.parent / "RECON_AI" / "frontend" / "dist"
+
+
+@app.api_route("/ai/api/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
+async def proxy_recon_api(path: str, request: Request):
+    target_base = recon_connector.ai_server_url.rstrip("/")
+    if not target_base:
+        return Response(content='{"detail":"RECON AI URL not configured"}', status_code=503, media_type="application/json")
+    target_url = f"{target_base}/api/{path}"
+    if request.url.query:
+        target_url = f"{target_url}?{request.url.query}"
+    body = await request.body()
+    headers = {}
+    for h in ("authorization", "content-type"):
+        if h in request.headers:
+            headers[h] = request.headers[h]
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.request(request.method, target_url, content=body, headers=headers)
+        return Response(
+            content=resp.content,
+            status_code=resp.status_code,
+            media_type=resp.headers.get("content-type", "application/json"),
+        )
+    except Exception as exc:
+        return Response(content=f'{{"detail":"RECON AI unreachable: {exc}"}}', status_code=502, media_type="application/json")
+
+
+@app.get("/ai")
+async def redirect_ai_root():
+    return RedirectResponse(url="/ai/")
+
+
+@app.get("/ai/{full_path:path}")
+async def serve_recon_spa(full_path: str):
+    if not recon_dist_dir.is_dir():
+        return Response(content="RECON AI frontend build not found", status_code=404)
+    candidate = (recon_dist_dir / full_path).resolve()
+    if full_path and str(candidate).startswith(str(recon_dist_dir.resolve())) and candidate.is_file():
+        return FileResponse(candidate)
+    return FileResponse(recon_dist_dir / "index.html")
 
 # Serve built React frontend if available
 dist_dir = settings.FRONTEND_DIST_DIR
