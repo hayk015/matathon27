@@ -350,6 +350,50 @@ input, textarea {
   justify-content: center;
 }
 
+.recon-panel {
+  margin-bottom: 18px;
+}
+
+.recon-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.recon-panel-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.recon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.recon-stat {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recon-stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.recon-stat-val {
+  font-size: 15px;
+  font-weight: 600;
+}
+
 /* ---- SCREEN 2: CHAT LAYOUT ---- */
 .chat-layout {
   display: flex;

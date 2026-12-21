@@ -126,3 +126,9 @@ export async function adminAction(token, path, body = null) {
   if (!res.ok) throw new Error(data.detail || 'Admin action failed');
   return data;
 }
+
+export async function fetchReconInsights() {
+  const res = await fetch(`${API_BASE}/api/recon/insights`);
+  if (!res.ok) throw new Error('Failed to load RECON AI insights');
+  return res.json();
+}

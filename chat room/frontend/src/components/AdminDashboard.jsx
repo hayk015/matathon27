@@ -18,8 +18,9 @@ import {
   Volume2,
   UserX,
   UserCheck,
+  Brain,
 } from 'lucide-react';
-import { adminAction, adminLogin, fetchAdminDashboard, resolveApiUrl, getShareTargetUrl } from '../utils/api';
+import { adminAction, adminLogin, fetchAdminDashboard, fetchReconInsights, resolveApiUrl, getShareTargetUrl } from '../utils/api';
 
 function formatBytes(bytes = 0) {
   if (bytes < 1024) return `${bytes} B`;
@@ -88,12 +89,17 @@ export default function AdminDashboard({ onBackToChat }) {
   const [copied, setCopied] = useState(false);
   const [actionMsg, setActionMsg] = useState('');
   const [qrKey, setQrKey] = useState(Date.now());
+  const [recon, setRecon] = useState(null);
 
   const loadDashboard = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await fetchAdminDashboard(token);
+      const [res, aiRes] = await Promise.all([
+        fetchAdminDashboard(token),
+        fetchReconInsights().catch(() => null),
+      ]);
       setData(res);
+      if (aiRes) setRecon(aiRes);
       setPublicUrlInput((prev) => (prev === '' ? res.public_url || '' : prev));
     } catch (err) {
       if (err.status === 401) {
@@ -252,6 +258,54 @@ export default function AdminDashboard({ onBackToChat }) {
               RX: {formatBytes(m.total_bytes_in)} • TX: {formatBytes(m.total_bytes_out)}
             </div>
           </div>
+        </section>
+
+        {/* RECON AI Status & Predictions */}
+        <section className="admin-panel recon-panel">
+          <div className="recon-panel-header">
+            <h3><Brain size={17} /> RECON AI — Live Congestion & Anomaly Model</h3>
+            <span className={`badge ${recon?.connected ? 'online' : 'offline'}`}>
+              {recon?.connected ? 'AI Connected' : 'AI Offline'}
+            </span>
+          </div>
+          {recon?.connected && recon?.ai ? (
+            <div className="recon-grid">
+              <div className="recon-stat">
+                <span className="recon-stat-label">Network Status</span>
+                <span className="recon-stat-val">{recon.ai.network_status || 'Healthy'}</span>
+              </div>
+              <div className="recon-stat">
+                <span className="recon-stat-label">Congestion Risk</span>
+                <span className="recon-stat-val">
+                  {Math.round((recon.ai.predicted_congestion_risk ?? 0) * 100)}%
+                </span>
+              </div>
+              <div className="recon-stat">
+                <span className="recon-stat-label">Anomaly Detected</span>
+                <span className="recon-stat-val">
+                  {recon.ai.anomaly?.anomaly_detected ? 'Yes' : 'No'}
+                </span>
+              </div>
+              <div className="recon-stat">
+                <span className="recon-stat-label">Bottleneck</span>
+                <span className="recon-stat-val">{recon.ai.current_bottleneck || 'none'}</span>
+              </div>
+              <div className="recon-stat">
+                <span className="recon-stat-label">CPU / RAM</span>
+                <span className="recon-stat-val">
+                  {Math.round(recon.ai.cpu_utilization_pct ?? 0)}% / {Math.round(recon.ai.ram_utilization_pct ?? 0)}%
+                </span>
+              </div>
+              <div className="recon-stat">
+                <span className="recon-stat-label">Telemetry Push</span>
+                <span className="recon-stat-val">{recon.connector?.last_push_status || 'idle'}</span>
+              </div>
+            </div>
+          ) : (
+            <p className="muted-text">
+              {recon?.error || 'Waiting for RECON AI service...'} (Last push: {recon?.connector?.last_push_status || 'idle'})
+            </p>
+          )}
         </section>
 
         {/* Chart + QR & Public Link */}

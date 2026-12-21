@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Optional
+import httpx
 from fastapi import APIRouter
 from pydantic import BaseModel
 
@@ -52,3 +53,26 @@ async def control_recon_monitoring(body: ReconControlRequest):
         "client_id": recon_connector.client_id,
         "chat_status": "unaffected_running",
     }
+
+
+@router.get("/insights")
+async def get_recon_insights():
+    """Proxy live AI anomaly, congestion risk, and diagnosis from RECON AI."""
+    connector_info = {
+        "enabled": recon_connector.enabled,
+        "client_id": recon_connector.client_id,
+        "ai_server_url": recon_connector.ai_server_url,
+        "last_push_status": recon_connector.last_push_status,
+        "last_push_at": recon_connector.last_push_at,
+    }
+    if not recon_connector.enabled or not recon_connector.ai_server_url:
+        return {"connected": False, "connector": connector_info, "ai": None, "error": "RECON AI disabled"}
+
+    url = f"{recon_connector.ai_server_url.rstrip('/')}/api/overview"
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            resp = await client.get(url, params={"client_id": recon_connector.client_id})
+            resp.raise_for_status()
+            return {"connected": True, "connector": connector_info, "ai": resp.json(), "error": None}
+    except Exception as exc:
+        return {"connected": False, "connector": connector_info, "ai": None, "error": str(exc)}
