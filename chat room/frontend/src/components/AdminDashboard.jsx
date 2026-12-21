@@ -19,7 +19,7 @@ import {
   UserX,
   UserCheck,
 } from 'lucide-react';
-import { adminAction, adminLogin, fetchAdminDashboard } from '../utils/api';
+import { adminAction, adminLogin, fetchAdminDashboard, resolveApiUrl, getShareTargetUrl } from '../utils/api';
 
 function formatBytes(bytes = 0) {
   if (bytes < 1024) return `${bytes} B`;
@@ -270,7 +270,7 @@ export default function AdminDashboard({ onBackToChat }) {
             <h3>Public Link, Tunnel Status & QR Code</h3>
             <div className="admin-qr-row">
               <img
-                src={`/api/qr?url=${encodeURIComponent(data?.share_url || '')}&t=${qrKey}`}
+                src={resolveApiUrl(`/api/qr?url=${encodeURIComponent(getShareTargetUrl(data?.share_url))}&t=${qrKey}`)}
                 alt="Room QR"
                 className="admin-qr-img"
               />

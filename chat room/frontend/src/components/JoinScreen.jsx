@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { MessageSquare, Users, Shield, Lock, ArrowRight } from 'lucide-react';
+import { MessageSquare, Users, Shield, Lock, ArrowRight, QrCode } from 'lucide-react';
 import { AVATAR_COLORS, getInitials } from '../utils/avatar';
-import { fetchRoomInfo, joinChatRoom } from '../utils/api';
+import { fetchRoomInfo, joinChatRoom, resolveApiUrl, getShareTargetUrl } from '../utils/api';
 
 export default function JoinScreen({ onJoined, onOpenAdmin }) {
   const [roomInfo, setRoomInfo] = useState(null);
@@ -56,6 +56,8 @@ export default function JoinScreen({ onJoined, onOpenAdmin }) {
     'Real-time multi-user group chat across LAN, Wi-Fi, and mobile networks.';
   const onlineCount = roomInfo?.online_count ?? 0;
   const isLocked = roomInfo?.room?.is_locked ?? false;
+  const qrTargetUrl = getShareTargetUrl(roomInfo?.share_url);
+  const qrImageSrc = resolveApiUrl(`/api/qr?url=${encodeURIComponent(qrTargetUrl)}`);
 
   return (
     <div className="join-page">
@@ -133,6 +135,19 @@ export default function JoinScreen({ onJoined, onOpenAdmin }) {
             <ArrowRight size={18} />
           </button>
         </form>
+
+        <div className="join-qr-section">
+          <div className="join-qr-header">
+            <QrCode size={15} />
+            <span>Scan to Join on Mobile</span>
+          </div>
+          <img
+            src={qrImageSrc}
+            alt="Scan QR code to join chat"
+            className="join-qr-img"
+          />
+          <div className="join-qr-url">{qrTargetUrl}</div>
+        </div>
 
         <div className="join-footer">
           <button type="button" className="link-btn" onClick={onOpenAdmin}>

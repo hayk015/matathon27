@@ -1,4 +1,23 @@
-const API_BASE = '';
+export const API_BASE = (import.meta.env.VITE_API_BASE || '').trim().replace(/\/+$/, '');
+
+export function resolveApiUrl(path) {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+  return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+export function getShareTargetUrl(backendShareUrl) {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    const isLocalHost = host === 'localhost' || host === '127.0.0.1';
+    if (API_BASE || !isLocalHost) {
+      return window.location.origin;
+    }
+  }
+  return backendShareUrl || (typeof window !== 'undefined' ? window.location.origin : '');
+}
 
 export async function fetchRoomInfo() {
   const res = await fetch(`${API_BASE}/api/room`);

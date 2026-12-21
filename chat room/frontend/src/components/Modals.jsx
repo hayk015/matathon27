@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Copy, Check, Pin, FileText, Plus, Trash2 } from 'lucide-react';
+import { resolveApiUrl, getShareTargetUrl } from '../utils/api';
 
 export function QRModal({ shareUrl, lanUrl, publicUrl, onClose }) {
   const [copied, setCopied] = useState(false);
@@ -15,7 +16,7 @@ export function QRModal({ shareUrl, lanUrl, publicUrl, onClose }) {
   React.useEffect(() => {
     let active = true;
     const load = () => {
-      fetch('/api/connection-status')
+      fetch(resolveApiUrl('/api/connection-status'))
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (active && d) setLive(d);
@@ -30,7 +31,7 @@ export function QRModal({ shareUrl, lanUrl, publicUrl, onClose }) {
     };
   }, []);
 
-  const activeShare = live.share_url || shareUrl;
+  const activeShare = getShareTargetUrl(live.share_url || shareUrl);
 
   const handleCopy = async () => {
     try {
@@ -57,7 +58,7 @@ export function QRModal({ shareUrl, lanUrl, publicUrl, onClose }) {
           </p>
           <div className="qr-image-wrap">
             <img
-              src={`/api/qr?url=${encodeURIComponent(activeShare)}`}
+              src={resolveApiUrl(`/api/qr?url=${encodeURIComponent(activeShare)}`)}
               alt="Group Chat Join QR Code"
               className="qr-image"
             />

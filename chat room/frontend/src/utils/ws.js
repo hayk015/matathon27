@@ -14,9 +14,17 @@ export class ChatWebSocketClient {
   }
 
   _buildUrl() {
-    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = window.location.host;
-    return `${proto}//${host}/ws/${encodeURIComponent(this.roomId)}?user_id=${encodeURIComponent(this.userId)}`;
+    const envWs = (import.meta.env.VITE_WS_URL || '').trim().replace(/\/+$/, '');
+    const envApi = (import.meta.env.VITE_API_BASE || '').trim().replace(/\/+$/, '');
+    let base = envWs;
+    if (!base && envApi) {
+      base = envApi.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+    }
+    if (!base) {
+      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      base = `${proto}//${window.location.host}`;
+    }
+    return `${base}/ws/${encodeURIComponent(this.roomId)}?user_id=${encodeURIComponent(this.userId)}`;
   }
 
   connect() {

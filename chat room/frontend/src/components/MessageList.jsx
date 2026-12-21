@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { getAvatarColor, getInitials } from '../utils/avatar';
+import { resolveApiUrl } from '../utils/api';
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '🙏'];
 
@@ -188,17 +189,17 @@ export default function MessageList({
                   {!msg.is_deleted && msg.msg_type === 'image' && msg.file_url && (
                     <div className="msg-image-wrap">
                       <img
-                        src={msg.file_url}
+                        src={resolveApiUrl(msg.file_url)}
                         alt={msg.file_name || 'Shared image'}
                         className="msg-image"
-                        onClick={() => setLightboxUrl(msg.file_url)}
+                        onClick={() => setLightboxUrl(resolveApiUrl(msg.file_url))}
                       />
                     </div>
                   )}
 
                   {!msg.is_deleted && msg.msg_type === 'file' && msg.file_url && (
                     <a
-                      href={msg.file_url}
+                      href={resolveApiUrl(msg.file_url)}
                       download={msg.file_name}
                       className="msg-file-card"
                       target="_blank"
