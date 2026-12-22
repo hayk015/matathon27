@@ -30,7 +30,7 @@ def main() -> int:
 
     chat_env = os.environ.copy()
     chat_env.setdefault("RECON_AI_ENABLED", "true")
-    chat_env.setdefault("RECON_AI_URL", f"http://127.0.0.1:{recon_port}")
+    chat_env["RECON_AI_URL"] = f"http://127.0.0.1:{recon_port}"
 
     chat_cmd = [
         sys.executable,

@@ -54,6 +54,8 @@ origins = (
     if settings.ALLOWED_ORIGINS_RAW.strip() == "*"
     else [o.strip() for o in settings.ALLOWED_ORIGINS_RAW.split(",") if o.strip()]
 )
+if origins != ["*"] and "https://reconaichat.vercel.app" not in origins:
+    origins.append("https://reconaichat.vercel.app")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
