@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import settings
+from .crowd_simulator import crowd_simulator
 from .database import db
 from .metrics import metrics
 from .qr_service import qr_service
@@ -42,6 +43,7 @@ async def lifespan(app: FastAPI):
 
     recon_connector.start()
     yield
+    await crowd_simulator.stop()
     await recon_connector.stop()
     await db.close()
 

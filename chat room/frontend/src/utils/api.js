@@ -132,3 +132,11 @@ export async function fetchReconInsights() {
   if (!res.ok) throw new Error('Failed to load RECON AI insights');
   return res.json();
 }
+
+export async function startCrowdSimulator(token, payload) {
+  return adminAction(token, '/api/admin/crowd/start', payload);
+}
+
+export async function stopCrowdSimulator(token) {
+  return adminAction(token, '/api/admin/crowd/stop');
+}

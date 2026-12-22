@@ -20,8 +20,20 @@ import {
   UserCheck,
   Brain,
   ExternalLink,
+  Bot,
+  Play,
+  Square,
 } from 'lucide-react';
-import { adminAction, adminLogin, fetchAdminDashboard, fetchReconInsights, resolveApiUrl, getShareTargetUrl } from '../utils/api';
+import {
+  adminAction,
+  adminLogin,
+  fetchAdminDashboard,
+  fetchReconInsights,
+  resolveApiUrl,
+  getShareTargetUrl,
+  startCrowdSimulator,
+  stopCrowdSimulator,
+} from '../utils/api';
 
 function formatBytes(bytes = 0) {
   if (bytes < 1024) return `${bytes} B`;
@@ -91,6 +103,11 @@ export default function AdminDashboard({ onBackToChat }) {
   const [actionMsg, setActionMsg] = useState('');
   const [qrKey, setQrKey] = useState(Date.now());
   const [recon, setRecon] = useState(null);
+  const [botCount, setBotCount] = useState(12);
+  const [botDuration, setBotDuration] = useState(20);
+  const [botRate, setBotRate] = useState(1.0);
+  const [botBytes, setBotBytes] = useState(160);
+  const [crowdBusy, setCrowdBusy] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     if (!token) return;
@@ -319,6 +336,119 @@ export default function AdminDashboard({ onBackToChat }) {
               {recon?.error || 'Waiting for RECON AI service...'} (Last push: {recon?.connector?.last_push_status || 'idle'})
             </p>
           )}
+        </section>
+
+        {/* AI Crowd Simulator */}
+        <section className="admin-panel">
+          <div className="recon-panel-header">
+            <h3><Bot size={17} /> AI Crowd Simulator (Live Bot Traffic)</h3>
+            <span className={`badge ${data?.crowd?.running ? 'online' : 'offline'}`}>
+              {data?.crowd?.running
+                ? `Running: ${data.crowd.active_bots}/${data.crowd.bots} bots • ${data.crowd.messages_sent} msgs • ${data.crowd.remaining_sec}s left`
+                : `Idle${data?.crowd?.messages_sent ? ` (Last run: ${data.crowd.messages_sent} msgs)` : ''}`}
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+              gap: '10px',
+              marginTop: '10px',
+              alignItems: 'end',
+            }}
+          >
+            <div>
+              <label className="small-text" style={{ display: 'block', marginBottom: 4 }}>AI Bots (1–50)</label>
+              <input
+                type="number"
+                min={1}
+                max={50}
+                value={botCount}
+                onChange={(e) => setBotCount(Number(e.target.value))}
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div>
+              <label className="small-text" style={{ display: 'block', marginBottom: 4 }}>Duration (sec)</label>
+              <input
+                type="number"
+                min={5}
+                max={120}
+                value={botDuration}
+                onChange={(e) => setBotDuration(Number(e.target.value))}
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div>
+              <label className="small-text" style={{ display: 'block', marginBottom: 4 }}>Msg/s per Bot (0.2–2)</label>
+              <input
+                type="number"
+                min={0.2}
+                max={2}
+                step={0.2}
+                value={botRate}
+                onChange={(e) => setBotRate(Number(e.target.value))}
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div>
+              <label className="small-text" style={{ display: 'block', marginBottom: 4 }}>Payload (bytes)</label>
+              <input
+                type="number"
+                min={32}
+                max={1500}
+                step={32}
+                value={botBytes}
+                onChange={(e) => setBotBytes(Number(e.target.value))}
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={crowdBusy || data?.crowd?.running}
+                onClick={async () => {
+                  setCrowdBusy(true);
+                  try {
+                    await startCrowdSimulator(token, {
+                      bots: botCount,
+                      duration_sec: botDuration,
+                      rate_hz: botRate,
+                      message_bytes: botBytes,
+                    });
+                    setActionMsg(`Started ${botCount} AI bots for ${botDuration}s`);
+                    await loadDashboard();
+                  } catch (err) {
+                    setActionMsg(err.message || 'Failed to start AI crowd');
+                  } finally {
+                    setCrowdBusy(false);
+                  }
+                }}
+              >
+                <Play size={15} /> Start AI Crowd
+              </button>
+              <button
+                type="button"
+                className="btn-danger"
+                disabled={crowdBusy || !data?.crowd?.running}
+                onClick={async () => {
+                  setCrowdBusy(true);
+                  try {
+                    await stopCrowdSimulator(token);
+                    setActionMsg('AI Crowd stopped');
+                    await loadDashboard();
+                  } catch (err) {
+                    setActionMsg(err.message || 'Failed to stop AI crowd');
+                  } finally {
+                    setCrowdBusy(false);
+                  }
+                }}
+              >
+                <Square size={15} /> Stop
+              </button>
+            </div>
+          </div>
         </section>
 
         {/* Chart + QR & Public Link */}

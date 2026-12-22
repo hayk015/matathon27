@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 from ..auth import authenticate_admin, create_admin_token, require_admin
 from ..config import settings
+from ..crowd_simulator import crowd_simulator
 from ..database import db
 from ..metrics import metrics
 from ..qr_service import qr_service
@@ -24,6 +25,13 @@ class AnnouncementRequest(BaseModel):
 
 class PublicUrlRequest(BaseModel):
     public_url: str = Field(default="", max_length=300)
+
+
+class CrowdStartRequest(BaseModel):
+    bots: int = Field(default=12, ge=1, le=50)
+    duration_sec: float = Field(default=20.0, ge=5.0, le=120.0)
+    rate_hz: float = Field(default=1.0, ge=0.2, le=2.0)
+    message_bytes: int = Field(default=160, ge=32, le=1500)
 
 
 @router.post("/login")
@@ -74,6 +82,7 @@ async def admin_dashboard(_: dict = Depends(require_admin)):
         "public_url": qr_service.get_public_url(),
         "share_url": qr_service.get_share_url(),
         "tunnel_status": qr_service.get_tunnel_status(),
+        "crowd": crowd_simulator.status(),
     }
 
 
@@ -211,3 +220,30 @@ async def update_public_url(payload: PublicUrlRequest, _: dict = Depends(require
         "share_url": qr_service.get_share_url(),
         "tunnel_status": qr_service.get_tunnel_status(),
     }
+
+
+@router.get("/crowd/status")
+async def crowd_status(_: dict = Depends(require_admin)):
+    return crowd_simulator.status()
+
+
+@router.post("/crowd/start")
+async def start_crowd(payload: CrowdStartRequest, _: dict = Depends(require_admin)):
+    status_data = await crowd_simulator.start(
+        bots=payload.bots,
+        duration_sec=payload.duration_sec,
+        rate_hz=payload.rate_hz,
+        message_bytes=payload.message_bytes,
+    )
+    await db.log_event(
+        event_type="crowd_started",
+        detail=f"AI Crowd Simulator started ({payload.bots} bots, {payload.duration_sec}s, {payload.rate_hz} msg/s)",
+    )
+    return status_data
+
+
+@router.post("/crowd/stop")
+async def stop_crowd(_: dict = Depends(require_admin)):
+    status_data = await crowd_simulator.stop()
+    await db.log_event(event_type="crowd_stopped", detail="AI Crowd Simulator stopped")
+    return status_data
